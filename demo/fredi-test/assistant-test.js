@@ -170,7 +170,7 @@
   ].join('');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  var panel, body, launcher;
+  var panel, body, launcher, inertLocked = [];
 
   var FREDI_IMG = 'https://moverstudio.online/images/fredi.webp';
   var liveFredi = null, nodTimer = null, nodStep = -1, transitionTimer = null;
@@ -215,8 +215,10 @@
   function purrReducedMotion() {
     try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
   }
+  function isMuted() { try { return localStorage.getItem('msa-purr-muted') === '1'; } catch (e) { return purrMuted; } }
   function purrBtnText() {
     if (!purrBtn) return;
+    purrMuted = isMuted();
     if (purrNodes) purrBtn.textContent = '⏸ Спри мъркането';
     else if (purrMuted) purrBtn.textContent = '🔇 Мъркането е изключено — включи го';
     else purrBtn.textContent = '🔊 Чуй Фреди Мъркюри да мърка';
@@ -292,7 +294,7 @@
     } catch (e) { purrNodes = null; purrBtnText(); }
   }
   function startPurr() {
-    try { purrMuted = localStorage.getItem('msa-purr-muted') === '1'; } catch (e) {}
+    purrMuted = isMuted();
     if (purrMuted || purrNodes) return;
     var gen = ++purrGen, fellBack = false;
     function fallback() {
@@ -389,7 +391,7 @@
       frediNod();
       /* iOS Safari: мъркането тръгва синхронно в клика на последния въпрос,
          не след кимването, иначе play() може да бъде блокиран. */
-      if (state.step === 3 && !purrMuted && !purrReducedMotion()) startPurr();
+      if (state.step === 3 && !purrReducedMotion()) startPurr();
       var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       clearTimeout(transitionTimer);
       transitionTimer = setTimeout(function () { transitionTimer = null; fn(); }, reduced ? 60 : 360);
@@ -592,9 +594,7 @@
     if (!panel.classList.contains('open')) return;
     panel.classList.remove('open');
     document.body.classList.remove('msa-open');
-    Array.prototype.forEach.call(document.body.children, function (n) {
-      if ('inert' in n) n.inert = false;
-    });
+    inertLocked.forEach(function (n) { n.inert = false; }); inertLocked = [];
     document.dispatchEvent(new Event('msa-closed'));
     launcher.setAttribute('aria-expanded', 'false');
     cleanupAdvisor();
@@ -603,8 +603,9 @@
   function openAdvisor() {
     panel.classList.add('open');
     document.body.classList.add('msa-open');
+    inertLocked = [];
     Array.prototype.forEach.call(document.body.children, function (n) {
-      if (n !== panel && n !== launcher && 'inert' in n) n.inert = true;
+      if (n !== panel && n !== launcher && 'inert' in n && !n.inert) { n.inert = true; inertLocked.push(n); }
     });
     document.dispatchEvent(new Event('msa-opened'));
     launcher.setAttribute('aria-expanded', 'true');
