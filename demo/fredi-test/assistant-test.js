@@ -59,12 +59,12 @@
   var PACKS = {
     vizitka: {
       name: 'Пакет „Визитка“', price: '400 €', term: 'готов за 3–5 дни',
-      includes: ['1–5 страници: услуги, цени и снимки', 'Телефон на видно място, бутон за обаждане', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име, плащаш веднъж'],
+      includes: ['1–5 страници: услуги, цени и снимки', 'Телефон на видно място, бутон за обаждане', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име; изработката се плаща веднъж'],
       alt: 'По-големият пакет има смисъл само ако имаш много услуги, няколко района или езици.'
     },
     korporativen: {
       name: 'Корпоративен пакет', price: '1000 €', term: 'готов за 10–14 дни',
-      includes: ['5–15 страници, отделна за всяка услуга', 'Екип, проекти и запитвания', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име, плащаш веднъж'],
+      includes: ['5–15 страници, отделна за всяка услуга', 'Екип, проекти и запитвания', 'Панел за редакции — сам сменяш текстове, снимки и цени', 'Домейн и хостинг на твое име; изработката се плаща веднъж'],
       alt: 'Ако услугите са малко и продаваш по телефона, „Визитка“ за 400 € ще ти свърши същата работа.'
     },
     migratsiya: {
@@ -186,8 +186,7 @@
     liveFredi.classList.toggle('look-right', r.left + r.width / 2 >= f.left + f.width / 2);
   }
   function frediNod() {
-    if (!liveFredi || nodStep === state.step) return;
-    nodStep = state.step;
+    if (!liveFredi || liveFredi.classList.contains('nod')) return;
     liveFredi.classList.remove('nod');
     void liveFredi.offsetWidth;
     liveFredi.classList.add('nod');
@@ -239,7 +238,7 @@
     if (!AC) return;
     try {
       if (!purrCtx) purrCtx = new AC();
-      if (purrCtx.state === 'suspended') purrCtx.resume();
+      if (purrCtx.state === 'suspended') { var rp = purrCtx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
       var ctx = purrCtx, now = ctx.currentTime, dur = 5;
       var master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
@@ -305,8 +304,15 @@
       });
       purrTimer = setTimeout(function () {
         if (gen !== purrGen) return;
-        purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText();
-      }, 5400);
+        /* Плавно затихване и спиране на реалния запис, не само зануляване. */
+        var fade = setInterval(function () {
+          if (gen !== purrGen) { clearInterval(fade); return; }
+          audio.volume = Math.max(0, audio.volume - 0.15);
+          if (audio.volume <= 0) { clearInterval(fade);
+            try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+            purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText(); }
+        }, 90);
+      }, 4800);
       purrBtnText();
       var playPromise = audio.play();
       if (playPromise && playPromise.catch) playPromise.catch(fallback);
@@ -459,7 +465,7 @@
     var lines = [];
     if (state.site === 'wordpress') lines.push('Имаш WordPress — пренасянето е по-евтино и по-бързо от нов сайт, а се отърваваш от плъгините и поддръжката.');
     else if (state.site === 'nyamam') lines.push('Нямаш сайт — започваме от нулата с точно толкова страници, колкото ти трябват.');
-    else if (state.site === 'star') lines.push('Старият сайт ти пречи повече, отколкото помага — нов, бърз и четим от телефон ще го замени.');
+    else if (state.site === 'star') lines.push('Ако старият сайт е бавен или труден за телефон, нов и бърз ще го замени.');
     else lines.push('Не си сигурен за сегашния сайт — ще го погледнем заедно, преди да решиш каквото и да е.');
     if (state.need === 'google') lines.push('Най-важно ти е да те намират и да ти звънят — затова телефонът и услугите са на преден план.');
     else if (state.need === 'seriozno') lines.push('Искаш да изглеждаш сериозно — чист дизайн и реални снимки вършат тази работа.');
@@ -559,7 +565,7 @@
 
   function cleanupAdvisor() {
     clearTimeout(nodTimer); nodTimer = null; nodStep = -1;
-    clearTimeout(transitionTimer); transitionTimer = null;
+    if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = null; render(); }
     if (liveFredi) liveFredi.classList.remove('nod', 'look-left', 'look-right');
     stopPurr();
   }
@@ -670,7 +676,7 @@
   var cat=document.createElement('div'); cat.id='fredi-pet'; cat.setAttribute('aria-hidden','true');
   cat.innerHTML='<div class="layer walk-layer"></div><div class="layer sit-layer"></div><div class="layer action-layer"></div><div class="layer lick-layer"></div>';
   var btn=document.createElement('button'); btn.id='fredi-pet-off'; btn.textContent='🐱 Фреди: вкл.';
-  btn.onclick=function(){ try{localStorage.setItem('fredi-pet','off');}catch(e){} cat.remove(); btn.remove(); pbtn.remove(); };
+  btn.onclick=function(){ try{localStorage.setItem('fredi-pet','off');}catch(e){} destroyDeskPet(); };
   var purr=new Audio('https://moverstudio.online/audio/purr.mp3'); purr.loop=true; purr.volume=.35;
   var pbtn=document.createElement('button'); pbtn.id='fredi-purr-btn';
   var soundOn=false; try{soundOn=localStorage.getItem('fredi-purr')==='on';}catch(e){}
@@ -689,6 +695,8 @@
   }
   addEventListener('pointermove',aim,{passive:true});
   addEventListener('pointerdown',aim,{passive:true});
+  var purrPlayFailed=false;
+  function destroyDeskPet(){ stopLoop(); try{purr.pause();}catch(e){} removeEventListener('pointermove',aim); removeEventListener('pointerdown',aim); cat.remove(); btn.remove(); pbtn.remove(); }
   var wasPaused=false, rafId=null, running=false;
   function startLoop(){ if(running) return; running=true; rafId=requestAnimationFrame(loop); }
   function stopLoop(){ running=false; if(rafId) cancelAnimationFrame(rafId); rafId=null;
@@ -722,7 +730,7 @@
         sit.style.backgroundPosition=(-frame*130)+'px 0';
       }
     }
-    if(soundOn&&(cat.classList.contains('lick')||cat.classList.contains('sleep'))){if(purr.paused)purr.play().catch(function(){});}else if(!purr.paused&&!pbtn.matches(':hover')){purr.pause();}
+    if(soundOn&&!purrPlayFailed&&(cat.classList.contains('lick')||cat.classList.contains('sleep'))){if(purr.paused)purr.play().catch(function(){purrPlayFailed=true;});}else if(!purr.paused&&!pbtn.matches(':hover')){purr.pause();}
     var bob=state==='walk'?Math.sin(now/90)*3:0;
     var sc=innerWidth<640?0.62:1; cat.style.transform='translate('+(x-75)+'px,'+(y-40+bob)+'px) scaleX('+(flip*sc)+') scaleY('+sc+')';
     if(running) rafId=requestAnimationFrame(loop);
