@@ -151,7 +151,7 @@
     '.msa-live.look-left i{transform:scale(.32) rotate(-4deg)}',
     '.msa-live.look-right i{transform:scale(.32) rotate(4deg)}',
     '.msa-live.nod i{animation:msa-nod .45s ease-in-out}',
-    '@keyframes msa-nod{0%{transform:scale(.32)}40%{transform:scale(.32) translateY(14px) rotate(2deg)}100%{transform:scale(.32)}}',
+    '@keyframes msa-nod{0%{transform:scale(.32)}45%{transform:scale(.32) translateY(6px)}100%{transform:scale(.32)}}',
     'body.msa-open #fredi-pet{visibility:hidden}',
     '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i{animation:none}}'
   ].join('');
