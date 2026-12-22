@@ -628,6 +628,8 @@
 
   function init() {
     var style = el('style'); style.textContent = css; document.head.appendChild(style);
+    var preload = el('link'); preload.rel = 'preload'; preload.as = 'image'; preload.href = FREDI_IMG;
+    document.head.appendChild(preload);
     launcher = el('button', 'msa-btn');
     var launcherImg = el('img');
     launcherImg.src = FREDI_IMG;
@@ -696,7 +698,7 @@
   +'#fredi-pet.action .sit-layer,#fredi-pet.lick .sit-layer,#fredi-pet.lick .action-layer{visibility:hidden}'
   +'#fredi-pet.sleep .action-layer{animation:fredi-sleep 3.2s ease-in-out infinite}'
   +'@keyframes fredi-sleep{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}'
-  +'#fredi-purr-btn{position:fixed;left:118px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 12px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}'
+  +'#fredi-purr-btn{position:fixed;left:136px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 12px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}'
   +'#fredi-pet-off{position:fixed;left:14px;bottom:14px;z-index:9999;border:0;border-radius:999px;padding:8px 14px;background:#14213d;color:#fff;cursor:pointer;font-size:13px;opacity:.85}';
   document.head.appendChild(css);
   var cat=document.createElement('div'); cat.id='fredi-pet'; cat.setAttribute('aria-hidden','true');
