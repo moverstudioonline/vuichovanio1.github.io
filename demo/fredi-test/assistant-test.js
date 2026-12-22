@@ -146,12 +146,12 @@
     '.msa-approve .msa-avatar{flex-basis:40px;width:40px;height:40px}',
     '.msa-purr{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(143,71,34,.55);background:#fff;color:#8f4722;font-weight:800;font-size:13.5px;cursor:pointer}',
     '.msa-purr:hover{background:rgba(143,71,34,.08)}',
-    '.msa-live{flex:0 0 58px;width:58px;height:72px;overflow:hidden;position:relative}',
-    '.msa-live i{position:absolute;left:50%;bottom:0;width:130px;height:248px;margin-left:-65px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;transform:scale(.29);transform-origin:bottom center;transition:transform .25s ease}',
-    '.msa-live.look-left i{transform:scale(.29) rotate(-4deg)}',
-    '.msa-live.look-right i{transform:scale(.29) rotate(4deg)}',
+    '.msa-live{flex:0 0 58px;width:58px;height:86px;overflow:visible;position:relative}',
+    '.msa-live i{position:absolute;left:50%;bottom:0;width:130px;height:248px;margin-left:-65px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;transform:scale(.32);transform-origin:bottom center;transition:transform .25s ease}',
+    '.msa-live.look-left i{transform:scale(.32) rotate(-4deg)}',
+    '.msa-live.look-right i{transform:scale(.32) rotate(4deg)}',
     '.msa-live.nod i{animation:msa-nod .38s ease}',
-    '@keyframes msa-nod{0%{transform:scale(.29)}40%{transform:scale(.29) translateY(14px) rotate(2deg)}100%{transform:scale(.29)}}',
+    '@keyframes msa-nod{0%{transform:scale(.32)}40%{transform:scale(.32) translateY(14px) rotate(2deg)}100%{transform:scale(.32)}}',
     'body.msa-open #fredi-pet{visibility:hidden}',
     '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i{animation:none}}'
   ].join('');
