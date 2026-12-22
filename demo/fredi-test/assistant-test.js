@@ -103,7 +103,7 @@
     '@keyframes msa-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}',
     '@keyframes msa-step{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}',
     '.msa-anim{animation:msa-step .18s ease-out}',
-    '@media(max-width:560px){.msa-panel{right:8px;left:8px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 96px);padding:18px}}',
+    '@media(max-width:560px){.msa-panel{right:8px;left:8px;width:auto;top:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:none;padding:18px}}',
     '@media(prefers-reduced-motion:reduce){.msa-panel.open,.msa-anim{animation:none}.msa-btn{transition:none}.msa-bar i{transition:none}}',
     '.msa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}',
     '.msa-kicker{font-size:11px;letter-spacing:.12em;color:#8f4722;font-weight:800}',
