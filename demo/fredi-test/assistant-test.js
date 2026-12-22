@@ -162,7 +162,7 @@
   var panel, body, launcher;
 
   var FREDI_IMG = 'https://moverstudio.online/images/fredi.webp';
-  var liveFredi = null, nodTimer = null, nodStep = -1;
+  var liveFredi = null, nodTimer = null, nodStep = -1, transitionTimer = null;
   function frediAvatar(approve) {
     var a = el('div', 'msa-avatar');
     var img = el('img');
@@ -353,8 +353,8 @@
   }
   function choose(btn, fn) {
     var downX = null, downY = null;
-    btn.addEventListener('pointerenter', function () { frediLook(btn); });
-    btn.addEventListener('focus', function () { frediLook(btn); });
+    btn.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') frediLook(btn); });
+    btn.addEventListener('focus', function () { if (btn.matches(':focus-visible')) frediLook(btn); });
     btn.addEventListener('pointerdown', function (e) { downX = e.clientX; downY = e.clientY; frediLook(btn); });
     btn.addEventListener('pointercancel', function () { downX = downY = null; });
     btn.addEventListener('click', function (e) {
@@ -366,8 +366,12 @@
       btn.classList.add('sel');
       btn.setAttribute('aria-pressed', 'true');
       frediNod();
+      /* iOS Safari: мъркането тръгва синхронно в клика на последния въпрос,
+         не след кимването, иначе play() може да бъде блокиран. */
+      if (state.step === 3 && !purrMuted && !purrReducedMotion()) { pendingPurr = false; startPurr(); }
       var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(fn, reduced ? 60 : 360);
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(function () { transitionTimer = null; fn(); }, reduced ? 60 : 360);
     });
   }
 
@@ -418,7 +422,11 @@
       var t = (input.value || '').trim();
       if (!t) { input.focus(); return; }
       var matched = matchBranch(t);
-      state.branch = matched; state.branchText = matched ? '' : t.slice(0, 60); state.step = 2; save(); render();
+      frediNod();
+      clearTimeout(transitionTimer);
+      transitionTimer = setTimeout(function () { transitionTimer = null;
+        state.branch = matched; state.branchText = matched ? '' : t.slice(0, 60); state.step = 2; save(); render();
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 360);
     }
     send.addEventListener('click', submit);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
@@ -555,6 +563,7 @@
 
   function cleanupAdvisor() {
     clearTimeout(nodTimer); nodTimer = null; nodStep = -1;
+    clearTimeout(transitionTimer); transitionTimer = null;
     if (liveFredi) liveFredi.classList.remove('nod', 'look-left', 'look-right');
     stopPurr();
   }
@@ -564,6 +573,7 @@
     if (!panel.classList.contains('open')) return;
     panel.classList.remove('open');
     document.body.classList.remove('msa-open');
+    document.dispatchEvent(new Event('msa-closed'));
     launcher.setAttribute('aria-expanded', 'false');
     cleanupAdvisor();
     launcher.focus({ preventScroll: true });
@@ -571,6 +581,7 @@
   function openAdvisor() {
     panel.classList.add('open');
     document.body.classList.add('msa-open');
+    document.dispatchEvent(new Event('msa-opened'));
     launcher.setAttribute('aria-expanded', 'true');
     var q = document.getElementById('msa-question');
     if (q) q.focus({ preventScroll: true });
@@ -599,6 +610,7 @@
     launcher.setAttribute('aria-expanded', 'false');
     panel = el('div', 'msa-panel');
     panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Фреди Мъркюри, главен консултант — помощник за избор на сайт');
     var head = el('div', 'msa-head');
     var titles = el('div', 'msa-fredi');
@@ -679,14 +691,19 @@
   }
   addEventListener('pointermove',aim,{passive:true});
   addEventListener('pointerdown',aim,{passive:true});
-  var wasPaused=false;
-  (function loop(){
-    /* Пауза при скрит таб и докато консултантът е отворен: основният Фреди
-       не се движи, не мърка и не трупа idle време зад панела. */
-    if(document.hidden||document.body.classList.contains('msa-open')){
-      if(soundOn&&!purr.paused)purr.pause();
-      wasPaused=true;requestAnimationFrame(loop);return;
-    }
+  var wasPaused=false, rafId=null, running=false;
+  function startLoop(){ if(running) return; running=true; rafId=requestAnimationFrame(loop); }
+  function stopLoop(){ running=false; if(rafId) cancelAnimationFrame(rafId); rafId=null;
+    if(soundOn&&!purr.paused)purr.pause(); wasPaused=true; }
+  document.addEventListener('msa-opened',stopLoop);
+  document.addEventListener('msa-closed',function(){ if(!document.hidden) startLoop(); });
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden) stopLoop();
+    else if(!document.body.classList.contains('msa-open')) startLoop();
+  });
+  function loop(){
+    rafId=null;
+    if(document.hidden||document.body.classList.contains('msa-open')){ stopLoop(); return; }
     if(wasPaused){wasPaused=false;lastMove=Date.now();
       x=Math.max(60,Math.min(innerWidth-60,x));y=Math.max(90,Math.min(innerHeight-40,y));tx=x;ty=y;}
     var dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy),now=Date.now(),idleFor=now-lastMove,idle=idleFor>3000;
@@ -710,6 +727,7 @@
     if(soundOn&&(cat.classList.contains('lick')||cat.classList.contains('sleep'))){if(purr.paused)purr.play().catch(function(){});}else if(!purr.paused&&!pbtn.matches(':hover')){purr.pause();}
     var bob=state==='walk'?Math.sin(now/90)*3:0;
     var sc=innerWidth<640?0.62:1; cat.style.transform='translate('+(x-75)+'px,'+(y-40+bob)+'px) scaleX('+(flip*sc)+') scaleY('+sc+')';
-    requestAnimationFrame(loop);
-  })();
+    if(running) rafId=requestAnimationFrame(loop);
+  }
+  startLoop();
 })();
