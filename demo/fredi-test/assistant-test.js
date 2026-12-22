@@ -292,6 +292,7 @@
     } catch (e) { purrNodes = null; purrBtnText(); }
   }
   function startPurr() {
+    try { purrMuted = localStorage.getItem('msa-purr-muted') === '1'; } catch (e) {}
     if (purrMuted || purrNodes) return;
     var gen = ++purrGen, fellBack = false;
     function fallback() {
@@ -591,6 +592,9 @@
     if (!panel.classList.contains('open')) return;
     panel.classList.remove('open');
     document.body.classList.remove('msa-open');
+    Array.prototype.forEach.call(document.body.children, function (n) {
+      if ('inert' in n) n.inert = false;
+    });
     document.dispatchEvent(new Event('msa-closed'));
     launcher.setAttribute('aria-expanded', 'false');
     cleanupAdvisor();
@@ -599,6 +603,9 @@
   function openAdvisor() {
     panel.classList.add('open');
     document.body.classList.add('msa-open');
+    Array.prototype.forEach.call(document.body.children, function (n) {
+      if (n !== panel && n !== launcher && 'inert' in n) n.inert = true;
+    });
     document.dispatchEvent(new Event('msa-opened'));
     launcher.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(function () {
@@ -608,7 +615,7 @@
   }
   function trapFocus(e) {
     if (e.key !== 'Tab' || !panel.classList.contains('open')) return;
-    var items = panel.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), summary, [tabindex="-1"]');
+    var items = panel.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), summary');
     var list = [];
     items.forEach(function (n) { if (n.getClientRects().length || n === document.activeElement) list.push(n); });
     if (!list.length) return;
@@ -718,7 +725,8 @@
   function startLoop(){ if(running||destroyed) return; running=true; rafId=requestAnimationFrame(loop); }
   function stopLoop(){ running=false; if(rafId) cancelAnimationFrame(rafId); rafId=null;
     if(soundOn&&!purr.paused)purr.pause(); wasPaused=true; }
-  function onClosed(){ if(!document.hidden) startLoop(); }
+  function onClosed(){ try{ if(localStorage.getItem('msa-purr-muted')==='1'){soundOn=false;pbtn.textContent='🔇 мъркане';} }catch(e){}
+    if(!document.hidden) startLoop(); }
   function onVis(){ if(document.hidden) stopLoop();
     else if(!document.body.classList.contains('msa-open')) startLoop(); }
   document.addEventListener('msa-opened',stopLoop);
