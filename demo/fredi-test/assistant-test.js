@@ -153,7 +153,7 @@
     '.msa-live.look-left i.head{transform:rotate(-5deg)}',
     '.msa-live.look-right i.head{transform:rotate(5deg)}',
     '.msa-live.nod i.head{animation:msa-nod .9s ease-in-out}',
-    '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(3px) scaleY(.9)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(3px) scaleY(.9)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(2px) scaleY(.94)}}}',
+    '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(5px) scaleY(.85)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(5px) scaleY(.85)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(3px) scaleY(.9)}}}',
     'body.msa-open #fredi-pet{visibility:hidden}',
     '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i.head{animation:none}}'
   ].join('');
