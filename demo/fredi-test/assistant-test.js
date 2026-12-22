@@ -153,7 +153,7 @@
     '.msa-live.look-left i.head{transform:rotate(-5deg)}',
     '.msa-live.look-right i.head{transform:rotate(5deg)}',
     '.msa-live.nod i.head{animation:msa-nod .9s ease-in-out}',
-    '@keyframes msa-nod{0%,100%{transform:rotate(0)}18%{transform:rotate(9deg)}36%{transform:rotate(0)}54%{transform:rotate(9deg)}72%{transform:rotate(0)}88%{transform:rotate(6deg)}}}',
+    '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(3px) scaleY(.9)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(3px) scaleY(.9)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(2px) scaleY(.94)}}}',
     'body.msa-open #fredi-pet{visibility:hidden}',
     '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i.head{animation:none}}'
   ].join('');
@@ -163,10 +163,10 @@
 
   var FREDI_IMG = 'https://moverstudio.online/images/fredi.webp';
   var liveFredi = null, nodTimer = null, nodStep = -1;
-  function frediAvatar() {
+  function frediAvatar(approve) {
     var a = el('div', 'msa-avatar');
     var img = el('img');
-    img.src = FREDI_IMG;
+    img.src = approve ? 'https://moverstudio.online/images/fredi-actions.webp' : FREDI_IMG; if (approve) img.style.objectPosition = '50% 20%';
     img.alt = '';
     img.width = 200; img.height = 200; img.loading = 'lazy';
     a.appendChild(img);
@@ -465,7 +465,7 @@
     var who = state.branch ? state.branch.label.toLowerCase() : state.branchText;
     body.appendChild(question('Фреди Мъркюри одобрява: ето какво ти пасва'));
     var approve = el('div', 'msa-approve');
-    approve.appendChild(frediAvatar());
+    approve.appendChild(frediAvatar(true));
     approve.appendChild(el('span', null, 'Прегледах отговорите ти. Иван ще свърши работата, аз вече съм одобрил пакета.'));
     body.appendChild(approve);
     body.appendChild(purrButton());
