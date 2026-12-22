@@ -165,7 +165,7 @@
     '.msa-live.look-right i.head{transform:rotate(5deg)}',
     '.msa-live.nod i.head{animation:msa-nod .9s ease-in-out}',
     '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(5px) scaleY(.85)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(5px) scaleY(.85)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(3px) scaleY(.9)}}',
-    'body.msa-open #fredi-pet{visibility:hidden}',
+    'body.msa-open #fredi-pet,body.msa-open #fredi-pet-off,body.msa-open #fredi-purr-btn{visibility:hidden}',
     '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i.head{animation:none}}'
   ].join('');
 
@@ -210,7 +210,7 @@
      синтезирано локално с Web Audio — ниско пулсиране около 24 Hz върху тихи хармоници. */
   var purrMuted = false;
   try { purrMuted = localStorage.getItem('msa-purr-muted') === '1'; } catch (e) {}
-  var purrCtx = null, purrNodes = null, purrTimer = null, purrBtn = null;
+  var purrCtx = null, purrNodes = null, purrTimer = null, purrFadeTimer = null, purrBtn = null;
   var purrAudio = null, purrGen = 0;
   function purrReducedMotion() {
     try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
@@ -227,6 +227,7 @@
   function stopPurr() {
     purrGen++;
     if (purrTimer) { clearTimeout(purrTimer); purrTimer = null; }
+    if (purrFadeTimer) { clearInterval(purrFadeTimer); purrFadeTimer = null; }
     if (purrAudio) {
       try { purrAudio.pause(); purrAudio.currentTime = 0; } catch (e) {}
       purrAudio = null;
@@ -320,12 +321,12 @@
         if (gen !== purrGen) return;
         /* Плавно затихване и спиране на реалния запис, не само зануляване. */
         var fadeSteps = 0;
-        var fade = setInterval(function () {
+        purrFadeTimer = setInterval(function () { var fade = purrFadeTimer;
           if (gen !== purrGen) { clearInterval(fade); return; }
           fadeSteps++;
           try { audio.volume = Math.max(0, audio.volume - 0.15); } catch (e) {}
           /* iOS Safari: volume е само за четене — спираме твърдо след затихването. */
-          if (fadeSteps >= 7) { clearInterval(fade);
+          if (fadeSteps >= 7) { clearInterval(fade); purrFadeTimer = null;
             try { audio.pause(); audio.currentTime = 0; } catch (e) {}
             purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText(); }
         }, 90);
