@@ -166,7 +166,7 @@
   function frediAvatar(approve) {
     var a = el('div', 'msa-avatar');
     var img = el('img');
-    img.src = approve ? 'https://moverstudio.online/images/fredi-actions.webp' : FREDI_IMG; if (approve) img.style.objectPosition = '50% 20%';
+    img.src = FREDI_IMG; if (approve) img.style.objectPosition = '50% 15%';
     img.alt = '';
     img.width = 200; img.height = 200; img.loading = 'lazy';
     a.appendChild(img);
