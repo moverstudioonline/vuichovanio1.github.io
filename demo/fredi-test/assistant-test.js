@@ -147,7 +147,7 @@
     '.msa-purr{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:8px 13px;border-radius:999px;border:1.5px solid rgba(143,71,34,.55);background:#fff;color:#8f4722;font-weight:800;font-size:13.5px;cursor:pointer}',
     '.msa-purr:hover{background:rgba(143,71,34,.08)}',
     '.msa-live{flex:0 0 54px;width:54px;height:54px;overflow:hidden;position:relative}',
-    '.msa-live i{position:absolute;left:50%;bottom:-6px;width:130px;height:248px;margin-left:-65px;background-image:url(/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;transform:scale(.34);transform-origin:bottom center;transition:transform .25s ease}',
+    '.msa-live i{position:absolute;left:50%;bottom:-6px;width:130px;height:248px;margin-left:-65px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;transform:scale(.34);transform-origin:bottom center;transition:transform .25s ease}',
     '.msa-live.look-left i{transform:scale(.34) rotate(-4deg)}',
     '.msa-live.look-right i{transform:scale(.34) rotate(4deg)}',
     '.msa-live.nod i{animation:msa-nod .38s ease}',
@@ -159,7 +159,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   var panel, body, launcher;
 
-  var FREDI_IMG = '/images/fredi.webp';
+  var FREDI_IMG = 'https://moverstudio.online/images/fredi.webp';
   var liveFredi = null, nodTimer = null, nodStep = -1;
   function frediAvatar() {
     var a = el('div', 'msa-avatar');
@@ -290,7 +290,7 @@
       startSynthPurr();
     }
     try {
-      var audio = new Audio('/audio/purr.mp3');
+      var audio = new Audio('https://moverstudio.online/audio/purr.mp3');
       audio.preload = 'auto';
       audio.volume = 0.9;
       purrAudio = audio;
@@ -639,14 +639,14 @@
   var css=document.createElement('style');
   css.textContent='#fredi-pet{position:fixed;left:0;top:0;width:150px;height:248px;pointer-events:none;z-index:9998;will-change:transform}'
   +'#fredi-pet .layer{position:absolute;left:0;bottom:0;background-repeat:no-repeat;transition:none}'
-  +'#fredi-pet .walk-layer{width:150px;height:132px;background-image:url(/images/fredi-walk.webp);background-size:600px 132px;opacity:0}'
+  +'#fredi-pet .walk-layer{width:150px;height:132px;background-image:url(https://moverstudio.online/images/fredi-walk.webp);background-size:600px 132px;opacity:0}'
   +'#fredi-pet.walk .walk-layer{animation:fredi-walk .55s steps(4) infinite;opacity:1}'
   +'@keyframes fredi-walk{from{background-position:0 0}to{background-position:-600px 0}}'
-  +'#fredi-pet .sit-layer{width:130px;height:248px;left:10px;background-image:url(/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;opacity:1}'
+  +'#fredi-pet .sit-layer{width:130px;height:248px;left:10px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;opacity:1}'
   +'#fredi-pet.walk .sit-layer{opacity:0}'
-  +'#fredi-pet .action-layer{width:180px;height:223px;left:-15px;background-image:url(/images/fredi-actions.webp);background-size:720px 223px;opacity:0}'
+  +'#fredi-pet .action-layer{width:180px;height:223px;left:-15px;background-image:url(https://moverstudio.online/images/fredi-actions.webp);background-size:720px 223px;opacity:0}'
   +'#fredi-pet.action .action-layer{opacity:1}#fredi-pet.action .sit-layer,#fredi-pet.action .walk-layer{opacity:0}'
-    +'#fredi-pet .lick-layer{width:180px;height:261px;left:-15px;background-image:url(/images/fredi-lick.webp);background-size:720px 261px;opacity:0}'
+    +'#fredi-pet .lick-layer{width:180px;height:261px;left:-15px;background-image:url(https://moverstudio.online/images/fredi-lick.webp);background-size:720px 261px;opacity:0}'
   +'#fredi-pet.lick .lick-layer{animation:fredi-lick 1.15s steps(4) infinite;opacity:1}'
   +'@keyframes fredi-lick{from{background-position:0 0}to{background-position:-720px 0}}'
   +'#fredi-pet.action .sit-layer,#fredi-pet.lick .sit-layer,#fredi-pet.lick .action-layer{visibility:hidden}'
@@ -659,7 +659,7 @@
   cat.innerHTML='<div class="layer walk-layer"></div><div class="layer sit-layer"></div><div class="layer action-layer"></div><div class="layer lick-layer"></div>';
   var btn=document.createElement('button'); btn.id='fredi-pet-off'; btn.textContent='🐱 Фреди: вкл.';
   btn.onclick=function(){ localStorage.setItem('fredi-pet','off'); cat.remove(); btn.remove(); pbtn.remove(); };
-  var purr=new Audio('/audio/purr.mp3'); purr.loop=true; purr.volume=.35;
+  var purr=new Audio('https://moverstudio.online/audio/purr.mp3'); purr.loop=true; purr.volume=.35;
   var pbtn=document.createElement('button'); pbtn.id='fredi-purr-btn';
   var soundOn=localStorage.getItem('fredi-purr')==='on';
   pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане';
