@@ -41,7 +41,7 @@
     magazin: ['магазин','дрехи','обувки','стоки','търговия','бутик','продавам','онлайн магазин','втора употреба','second hand'],
     kashta: ['къща за гости','хотел','нощувк','апартамент','стаи под наем','настаняване','вила'],
     schetovodstvo: ['счетовод','счетоводител','данъц','трз','заплати','фирма и документи'],
-    mebeli: ['мебел','кухн','гардероб','дърводелец','шкаф','врати','паркет','ремонт'],
+    mebeli: ['мебел','кухн','гардероб','дърводелец','шкаф','врати','паркет'],
     video: ['видеонаблюдение','камер','охрана','аларм','сигурност','домофон']
   };
   function matchBranch(text) {
@@ -84,12 +84,15 @@
   try {
     var saved = sessionStorage.getItem('msa-state-v3');
     if (saved) { var s = JSON.parse(saved);
-      var okBranch = !s.branch || BRANCHES.some(function (b) { return s.branch && b.id === s.branch.id; });
+      var foundBranch = s.branchId ? BRANCHES.filter(function (b) { return b.id === s.branchId; })[0] : null;
+      var okBranch = !s.branchId || !!foundBranch;
       if (s && s.step >= 1 && s.step <= 4 && okBranch &&
           (!s.site || SITE_LABEL[s.site]) && (!s.need || NEED_LABEL[s.need]) &&
-          typeof s.branchText === 'string') state = s; }
+          typeof s.branchText === 'string') { state = { step: s.step, branch: foundBranch || null, branchText: s.branchText, site: s.site || null, need: s.need || null }; } }
   } catch (e) {}
-  function save() { try { sessionStorage.setItem('msa-state-v3', JSON.stringify(state)); } catch (e) {} }
+  function save() { try { var copy = { step: state.step, branchId: state.branch ? state.branch.id : null,
+      branchText: state.branchText, site: state.site, need: state.need };
+      sessionStorage.setItem('msa-state-v3', JSON.stringify(copy)); } catch (e) {} }
 
   var css = [
     '.msa-btn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:none;background:#8f4722;color:#fff;font-size:26px;cursor:pointer;box-shadow:0 6px 24px rgba(26,30,34,.28);z-index:9998;transition:transform .18s}',
@@ -313,10 +316,13 @@
       purrTimer = setTimeout(function () {
         if (gen !== purrGen) return;
         /* Плавно затихване и спиране на реалния запис, не само зануляване. */
+        var fadeSteps = 0;
         var fade = setInterval(function () {
           if (gen !== purrGen) { clearInterval(fade); return; }
-          audio.volume = Math.max(0, audio.volume - 0.15);
-          if (audio.volume <= 0) { clearInterval(fade);
+          fadeSteps++;
+          try { audio.volume = Math.max(0, audio.volume - 0.15); } catch (e) {}
+          /* iOS Safari: volume е само за четене — спираме твърдо след затихването. */
+          if (fadeSteps >= 7) { clearInterval(fade);
             try { audio.pause(); audio.currentTime = 0; } catch (e) {}
             purrTimer = null; purrAudio = null; purrNodes = null; purrBtnText(); }
         }, 90);
@@ -688,11 +694,11 @@
   cat.innerHTML='<div class="layer walk-layer"></div><div class="layer sit-layer"></div><div class="layer action-layer"></div><div class="layer lick-layer"></div>';
   var btn=document.createElement('button'); btn.id='fredi-pet-off'; btn.textContent='🐱 Фреди: вкл.';
   btn.onclick=function(){ try{localStorage.setItem('fredi-pet','off');}catch(e){} destroyDeskPet(); };
-  var purr=new Audio('https://moverstudio.online/audio/purr.mp3'); purr.loop=true; purr.volume=.35;
+  var purr=new Audio(); purr.preload='none'; purr.src='https://moverstudio.online/audio/purr.mp3'; purr.loop=true; purr.volume=.35;
   var pbtn=document.createElement('button'); pbtn.id='fredi-purr-btn';
-  var soundOn=false; try{soundOn=localStorage.getItem('fredi-purr')==='on';}catch(e){}
+  var soundOn=false; try{soundOn=localStorage.getItem('fredi-purr')==='on'&&localStorage.getItem('msa-purr-muted')!=='1';}catch(e){}
   pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане';
-  pbtn.onclick=function(){ soundOn=!soundOn; try{localStorage.setItem('fredi-purr',soundOn?'on':'off');}catch(e){} pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане'; if(soundOn){purr.play().catch(function(){});}else{purr.pause();} };
+  pbtn.onclick=function(){ soundOn=!soundOn; try{localStorage.setItem('fredi-purr',soundOn?'on':'off');localStorage.setItem('msa-purr-muted',soundOn?'0':'1');}catch(e){} pbtn.textContent=soundOn?'🔊 мъркане':'🔇 мъркане'; if(soundOn){purr.play().catch(function(){});}else{purr.pause();} };
   document.body.appendChild(cat); document.body.appendChild(btn); document.body.appendChild(pbtn);
   var x=innerWidth-160,y=innerHeight-160,tx=x,ty=y,flip=1,state='sit',lastMove=Date.now();
   function aim(e){
