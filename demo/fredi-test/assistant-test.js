@@ -148,12 +148,14 @@
     '.msa-purr:hover{background:rgba(143,71,34,.08)}',
     '.msa-live{flex:0 0 58px;width:58px;height:86px;overflow:visible;position:relative}',
     '.msa-live i{position:absolute;left:50%;bottom:0;width:130px;height:248px;margin-left:-65px;background-image:url(https://moverstudio.online/images/fredi-sweep.webp);background-size:1040px 248px;background-position:-520px 0;transform:scale(.32);transform-origin:bottom center;transition:transform .25s ease}',
-    '.msa-live.look-left i{transform:scale(.32) rotate(-4deg)}',
-    '.msa-live.look-right i{transform:scale(.32) rotate(4deg)}',
-    '.msa-live.nod i{animation:msa-nod .45s ease-in-out}',
-    '@keyframes msa-nod{0%{transform:scale(.32)}45%{transform:scale(.32) translateY(6px)}100%{transform:scale(.32)}}',
+    '.msa-live i.body{clip-path:inset(34% 0 0 0)}',
+    '.msa-live i.head{clip-path:inset(0 0 60% 0);transform-origin:50% 40%}',
+    '.msa-live.look-left i.head{transform:scale(.32) rotate(-5deg)}',
+    '.msa-live.look-right i.head{transform:scale(.32) rotate(5deg)}',
+    '.msa-live.nod i.head{animation:msa-nod .9s ease-in-out}',
+    '@keyframes msa-nod{0%,100%{transform:scale(.32) rotate(0)}18%{transform:scale(.32) rotate(8deg)}36%{transform:scale(.32) rotate(0)}54%{transform:scale(.32) rotate(8deg)}72%{transform:scale(.32) rotate(0)}88%{transform:scale(.32) rotate(5deg)}}',
     'body.msa-open #fredi-pet{visibility:hidden}',
-    '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i{animation:none}}'
+    '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i.head{animation:none}}'
   ].join('');
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -174,7 +176,7 @@
   function liveFrediEl() {
     liveFredi = el('div', 'msa-live');
     liveFredi.setAttribute('aria-hidden', 'true');
-    liveFredi.appendChild(el('i'));
+    liveFredi.appendChild(el('i', 'body')); liveFredi.appendChild(el('i', 'head'));
     return liveFredi;
   }
   function frediLook(btn) {
@@ -190,7 +192,7 @@
     void liveFredi.offsetWidth;
     liveFredi.classList.add('nod');
     clearTimeout(nodTimer);
-    nodTimer = setTimeout(function () { if (liveFredi) liveFredi.classList.remove('nod'); }, 420);
+    nodTimer = setTimeout(function () { if (liveFredi) liveFredi.classList.remove('nod'); }, 950);
   }
 
   /* Мъркането на Фреди Мъркюри: истински запис от /audio/purr.mp3 (обществено достояние,
