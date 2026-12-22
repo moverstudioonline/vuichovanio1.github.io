@@ -45,11 +45,15 @@
     video: ['видеонаблюдение','камер','охрана','аларм','сигурност','домофон']
   };
   function matchBranch(text) {
-    var t = ' ' + text.toLowerCase() + ' ';
+    var words = text.toLowerCase().split(/[^a-zа-я0-9]+/i).filter(Boolean);
+    var joined = ' ' + words.join(' ') + ' ';
     var best = null, bestLen = 0;
     Object.keys(SYNONYMS).forEach(function (id) {
       SYNONYMS[id].forEach(function (k) {
-        if (t.indexOf(k) !== -1 && k.length > bestLen) { bestLen = k.length; best = id; }
+        var hit = k.length <= 4
+          ? words.indexOf(k) !== -1
+          : joined.indexOf(' ' + k) !== -1;
+        if (hit && k.length > bestLen) { bestLen = k.length; best = id; }
       });
     });
     if (!best) return null;
@@ -79,7 +83,11 @@
   var state = { step: 1, branch: null, branchText: '', site: null, need: null };
   try {
     var saved = sessionStorage.getItem('msa-state-v3');
-    if (saved) { var s = JSON.parse(saved); if (s && s.step >= 1 && s.step <= 4) state = s; }
+    if (saved) { var s = JSON.parse(saved);
+      var okBranch = !s.branch || BRANCHES.some(function (b) { return s.branch && b.id === s.branch.id; });
+      if (s && s.step >= 1 && s.step <= 4 && okBranch &&
+          (!s.site || SITE_LABEL[s.site]) && (!s.need || NEED_LABEL[s.need]) &&
+          typeof s.branchText === 'string') state = s; }
   } catch (e) {}
   function save() { try { sessionStorage.setItem('msa-state-v3', JSON.stringify(state)); } catch (e) {} }
 
@@ -153,7 +161,7 @@
     '.msa-live.look-left i.head{transform:rotate(-5deg)}',
     '.msa-live.look-right i.head{transform:rotate(5deg)}',
     '.msa-live.nod i.head{animation:msa-nod .9s ease-in-out}',
-    '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(5px) scaleY(.85)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(5px) scaleY(.85)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(3px) scaleY(.9)}}}',
+    '@keyframes msa-nod{0%,100%{transform:translateY(0) scaleY(1)}18%{transform:translateY(5px) scaleY(.85)}36%{transform:translateY(0) scaleY(1)}54%{transform:translateY(5px) scaleY(.85)}72%{transform:translateY(0) scaleY(1)}88%{transform:translateY(3px) scaleY(.9)}}',
     'body.msa-open #fredi-pet{visibility:hidden}',
     '@media (prefers-reduced-motion: reduce){.msa-live i{transition:none}.msa-live.nod i.head{animation:none}}'
   ].join('');
@@ -425,8 +433,10 @@
     var send = el('button', null, '→'); send.type = 'button';
     send.setAttribute('aria-label', 'Продължи');
     function submit() {
+      if (send.disabled) return;
       var t = (input.value || '').trim();
       if (!t) { input.focus(); return; }
+      send.disabled = true; input.disabled = true;
       var matched = matchBranch(t);
       frediNod();
       clearTimeout(transitionTimer);
@@ -463,7 +473,7 @@
   }
   function whyLines() {
     var lines = [];
-    if (state.site === 'wordpress') lines.push('Имаш WordPress — пренасянето е по-евтино и по-бързо от нов сайт, а се отърваваш от плъгините и поддръжката.');
+    if (state.site === 'wordpress') lines.push('Имаш WordPress — при обикновен фирмен сайт пренасянето обикновено е по-евтино от нов; цената и срокът се определят след преглед на сегашния сайт.');
     else if (state.site === 'nyamam') lines.push('Нямаш сайт — започваме от нулата с точно толкова страници, колкото ти трябват.');
     else if (state.site === 'star') lines.push('Ако старият сайт е бавен или труден за телефон, нов и бърз ще го замени.');
     else lines.push('Не си сигурен за сегашния сайт — ще го погледнем заедно, преди да решиш каквото и да е.');
@@ -652,6 +662,7 @@
 
 /* Фреди обикаля с клиента — DeskPet на MOVER Studio */
 (function(){
+  function initDeskPet(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   try { if (localStorage.getItem('fredi-pet')==='off') return; } catch(e) {}
   var css=document.createElement('style');
@@ -696,17 +707,17 @@
   addEventListener('pointermove',aim,{passive:true});
   addEventListener('pointerdown',aim,{passive:true});
   var purrPlayFailed=false;
-  function destroyDeskPet(){ stopLoop(); try{purr.pause();}catch(e){} removeEventListener('pointermove',aim); removeEventListener('pointerdown',aim); cat.remove(); btn.remove(); pbtn.remove(); }
-  var wasPaused=false, rafId=null, running=false;
-  function startLoop(){ if(running) return; running=true; rafId=requestAnimationFrame(loop); }
+  function destroyDeskPet(){ destroyed=true; stopLoop(); document.removeEventListener('msa-opened',stopLoop); document.removeEventListener('msa-closed',onClosed); document.removeEventListener('visibilitychange',onVis); try{purr.pause();}catch(e){} removeEventListener('pointermove',aim); removeEventListener('pointerdown',aim); cat.remove(); btn.remove(); pbtn.remove(); }
+  var wasPaused=false, rafId=null, running=false, destroyed=false;
+  function startLoop(){ if(running||destroyed) return; running=true; rafId=requestAnimationFrame(loop); }
   function stopLoop(){ running=false; if(rafId) cancelAnimationFrame(rafId); rafId=null;
     if(soundOn&&!purr.paused)purr.pause(); wasPaused=true; }
+  function onClosed(){ if(!document.hidden) startLoop(); }
+  function onVis(){ if(document.hidden) stopLoop();
+    else if(!document.body.classList.contains('msa-open')) startLoop(); }
   document.addEventListener('msa-opened',stopLoop);
-  document.addEventListener('msa-closed',function(){ if(!document.hidden) startLoop(); });
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden) stopLoop();
-    else if(!document.body.classList.contains('msa-open')) startLoop();
-  });
+  document.addEventListener('msa-closed',onClosed);
+  document.addEventListener('visibilitychange',onVis);
   function loop(){
     rafId=null;
     if(document.hidden||document.body.classList.contains('msa-open')){ stopLoop(); return; }
@@ -736,4 +747,7 @@
     if(running) rafId=requestAnimationFrame(loop);
   }
   startLoop();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDeskPet);
+  else initDeskPet();
 })();
