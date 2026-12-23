@@ -103,7 +103,7 @@
     '@keyframes msa-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}',
     '@keyframes msa-step{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}',
     '.msa-anim{animation:msa-step .18s ease-out}',
-    '@media(max-width:560px){.msa-panel{right:8px;left:8px;width:auto;top:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:none;padding:18px}}',
+    '@media(max-width:560px){.msa-panel{right:8px;left:8px;width:auto;top:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-height:none;padding:14px 16px}.msa-title{font-size:18px}.msa-live{flex-basis:44px;width:44px;height:68px}.msa-live i{height:68px;background-size:285px 68px;background-position:-142px 0}.msa-progress{margin-top:8px}.msa-bar{margin-bottom:10px}.msa-why{margin-bottom:10px}.msa-opts button,.msa-grid button{min-height:48px;padding:11px 12px}.msa-cta{position:sticky;bottom:-14px;background:#f4f0e8;padding:10px 0 14px;margin-top:8px}}',
     '@media(prefers-reduced-motion:reduce){.msa-panel.open,.msa-anim{animation:none}.msa-btn{transition:none}.msa-bar i{transition:none}}',
     '.msa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}',
     '.msa-kicker{font-size:11px;letter-spacing:.12em;color:#8f4722;font-weight:800}',
@@ -173,10 +173,12 @@
   var panel, body, launcher, inertLocked = [];
 
   var FREDI_IMG = 'https://moverstudio.online/images/fredi.webp';
+  var FREDI_IMG_FALLBACK = 'https://moverstudio.online/images/fredi.jpg';
   var liveFredi = null, nodTimer = null, nodStep = -1, transitionTimer = null;
   function frediAvatar(approve) {
     var a = el('div', 'msa-avatar');
     var img = el('img');
+    img.onerror = function () { img.onerror = null; img.src = FREDI_IMG_FALLBACK; };
     img.src = FREDI_IMG; if (approve) img.style.objectPosition = '50% 15%';
     img.alt = '';
     img.width = 200; img.height = 200; img.loading = 'lazy';
@@ -632,6 +634,7 @@
     document.head.appendChild(preload);
     launcher = el('button', 'msa-btn');
     var launcherImg = el('img');
+    launcherImg.onerror = function () { launcherImg.onerror = null; launcherImg.src = FREDI_IMG_FALLBACK; };
     launcherImg.src = FREDI_IMG;
     launcherImg.alt = '';
     launcherImg.width = 200; launcherImg.height = 200;
